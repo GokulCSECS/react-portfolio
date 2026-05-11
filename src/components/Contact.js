@@ -1,40 +1,34 @@
 import { useState } from 'react';
 
+import emailjs from '@emailjs/browser';
+
 function Contact() {
 
-  const [form, setForm] = useState({
+  const [formData, setFormData] = useState({
     name: '',
     email: '',
     message: ''
   });
 
-  const [errors, setErrors] = useState({});
-
   const [success, setSuccess] = useState('');
 
-  // Output Encoding
-  const encodeHTML = (str) => {
-    return str
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  };
+  const [errors, setErrors] = useState({});
 
   // Validation
+
   const validate = () => {
 
     let tempErrors = {};
 
-    if (!form.name.trim()) {
+    if (!formData.name.trim()) {
       tempErrors.name = "Name is required";
     }
 
-    if (!/\S+@\S+\.\S+/.test(form.email)) {
+    if (!/\S+@\S+\.\S+/.test(formData.email)) {
       tempErrors.email = "Valid email required";
     }
 
-    if (form.message.length < 10) {
+    if (formData.message.length < 10) {
       tempErrors.message = "Message must be at least 10 characters";
     }
 
@@ -43,34 +37,54 @@ function Contact() {
     return Object.keys(tempErrors).length === 0;
   };
 
+  // Send Email
+
   const handleSubmit = (e) => {
 
     e.preventDefault();
 
     if (validate()) {
 
-      const safeData = {
-        name: encodeHTML(form.name),
-        email: encodeHTML(form.email),
-        message: encodeHTML(form.message)
+      const templateParams = {
+
+        from_name: formData.name,
+
+        from_email: formData.email,
+
+        message: formData.message
       };
 
-      console.log(safeData);
+      emailjs.send(
+        'service_gio8nh8',
+        'template_xg0pf86',
+        templateParams,
+        '6ShaVI-kPxnH4Xczm'
+      )
 
-      setSuccess("Message sent successfully");
+      .then(() => {
 
-      setForm({
-        name: '',
-        email: '',
-        message: ''
+        setSuccess("Message Sent Successfully");
+
+        setFormData({
+          name: '',
+          email: '',
+          message: ''
+        });
+
+      })
+
+      .catch((error) => {
+        console.log(error);
       });
+
     }
   };
 
   return (
+
     <section id="contact">
 
-      <div className="container">
+      <div className="section-container">
 
         <h2>Contact</h2>
 
@@ -79,9 +93,13 @@ function Contact() {
           <input
             type="text"
             placeholder="Your Name"
-            value={form.name}
+            value={formData.name}
+
             onChange={(e) =>
-              setForm({ ...form, name: e.target.value })
+              setFormData({
+                ...formData,
+                name: e.target.value
+              })
             }
           />
 
@@ -92,9 +110,13 @@ function Contact() {
           <input
             type="email"
             placeholder="Your Email"
-            value={form.email}
+            value={formData.email}
+
             onChange={(e) =>
-              setForm({ ...form, email: e.target.value })
+              setFormData({
+                ...formData,
+                email: e.target.value
+              })
             }
           />
 
@@ -105,9 +127,14 @@ function Contact() {
           <textarea
             rows="5"
             placeholder="Your Message"
-            value={form.message}
+
+            value={formData.message}
+
             onChange={(e) =>
-              setForm({ ...form, message: e.target.value })
+              setFormData({
+                ...formData,
+                message: e.target.value
+              })
             }
           ></textarea>
 
@@ -120,7 +147,9 @@ function Contact() {
           </button>
 
           {success && (
-            <p className="success">{success}</p>
+            <p className="success">
+              {success}
+            </p>
           )}
 
         </form>
